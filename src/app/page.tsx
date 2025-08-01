@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -13,6 +14,7 @@ import MaintenanceForm from "@/components/maintenance-form";
 import SummaryDialog from "@/components/summary-dialog";
 import type { MaintenanceAction } from "@/lib/types";
 import { summarizeActionHistory } from "@/app/actions";
+import { useTranslation, LanguageSwitcher } from "@/lib/i18n";
 
 const initialActions: MaintenanceAction[] = [
   { id: '1', date: new Date('2024-07-15T09:00:00Z').toISOString(), equipmentId: 'EQP-001', description: 'Replaced faulty compressor unit.', status: 'Done' },
@@ -23,6 +25,7 @@ const initialActions: MaintenanceAction[] = [
 ];
 
 export default function Home() {
+  const { t } = useTranslation();
   const [actions, setActions] = useState<MaintenanceAction[]>(initialActions);
   const [filters, setFilters] = useState({ equipmentId: 'all', status: 'all' });
   const [isFormOpen, setFormOpen] = useState(false);
@@ -72,7 +75,7 @@ export default function Home() {
       setSummaryContent(result.summary);
     } catch (error) {
       console.error("Failed to generate summary:", error);
-      setSummaryContent("Could not generate a summary at this time. Please try again later.");
+      setSummaryContent(t('summaryError'));
     } finally {
       setSummaryLoading(false);
     }
@@ -84,55 +87,58 @@ export default function Home() {
         <header className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
             <Wrench className="w-8 h-8 text-primary" />
-            <h1 className="text-3xl font-bold font-headline text-foreground">ActionLog</h1>
+            <h1 className="text-3xl font-bold font-headline text-foreground">{t('title')}</h1>
           </div>
-          <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <PlusCircle className="mr-2" />
-                Log New Action
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Log New Maintenance Action</DialogTitle>
-              </DialogHeader>
-              <MaintenanceForm onSubmit={handleAddAction} />
-            </DialogContent>
-          </Dialog>
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher />
+            <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                  <PlusCircle className="mr-2" />
+                  {t('logNewAction')}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>{t('logNewMaintenanceAction')}</DialogTitle>
+                </DialogHeader>
+                <MaintenanceForm onSubmit={handleAddAction} />
+              </DialogContent>
+            </Dialog>
+          </div>
         </header>
 
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
               <Filter className="w-5 h-5" />
-              Filter Records
+              {t('filterRecords')}
             </CardTitle>
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="equipment-filter">Equipment ID</Label>
+              <Label htmlFor="equipment-filter">{t('equipmentId')}</Label>
               <Select value={filters.equipmentId} onValueChange={(value) => setFilters(f => ({ ...f, equipmentId: value }))}>
                 <SelectTrigger id="equipment-filter">
-                  <SelectValue placeholder="Select Equipment" />
+                  <SelectValue placeholder={t('selectEquipment')} />
                 </SelectTrigger>
                 <SelectContent>
                   {equipmentIds.map(id => (
-                    <SelectItem key={id} value={id}>{id === 'all' ? 'All Equipment' : id}</SelectItem>
+                    <SelectItem key={id} value={id}>{id === 'all' ? t('allEquipment') : id}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label htmlFor="status-filter">Status</Label>
+              <Label htmlFor="status-filter">{t('status')}</Label>
               <Select value={filters.status} onValueChange={(value) => setFilters(f => ({ ...f, status: value }))}>
                 <SelectTrigger id="status-filter">
-                  <SelectValue placeholder="Select Status" />
+                  <SelectValue placeholder={t('selectStatus')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="Pending">Pending</SelectItem>
-                  <SelectItem value="Done">Done</SelectItem>
+                  <SelectItem value="all">{t('allStatuses')}</SelectItem>
+                  <SelectItem value="Pending">{t('pending')}</SelectItem>
+                  <SelectItem value="Done">{t('done')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -141,7 +147,7 @@ export default function Home() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Maintenance History</CardTitle>
+            <CardTitle className="text-xl">{t('maintenanceHistory')}</CardTitle>
           </CardHeader>
           <CardContent>
             <MaintenanceTable

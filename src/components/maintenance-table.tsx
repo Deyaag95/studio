@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Circle, CheckCircle2, Sparkles } from "lucide-react";
 import type { MaintenanceAction } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n";
 
 interface MaintenanceTableProps {
   actions: MaintenanceAction[];
@@ -23,6 +24,8 @@ interface MaintenanceTableProps {
 }
 
 export default function MaintenanceTable({ actions, filters, onSetStatus, onGenerateSummary, highlightedRowId }: MaintenanceTableProps) {
+  const { t } = useTranslation();
+  
   const filteredAndSortedActions = useMemo(() => {
     return actions
       .filter(action => 
@@ -38,11 +41,11 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Equipment ID</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{t('date')}</TableHead>
+              <TableHead>{t('equipmentId')}</TableHead>
+              <TableHead>{t('description')}</TableHead>
+              <TableHead>{t('status')}</TableHead>
+              <TableHead className="text-right">{t('actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -63,7 +66,7 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>Generate AI Summary</p>
+                          <p>{t('generateAISummary')}</p>
                         </TooltipContent>
                       </Tooltip>
                     </div>
@@ -75,13 +78,13 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
                         <CheckCircle2 className="mr-2 h-4 w-4" /> : 
                         <Circle className="mr-2 h-4 w-4" />
                       }
-                      {action.status}
+                      {action.status === 'Done' ? t('done') : t('pending')}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     {action.status === 'Pending' && (
                       <Button variant="outline" size="sm" onClick={() => onSetStatus(action.id, 'Done')}>
-                        Mark as Done
+                        {t('markAsDone')}
                       </Button>
                     )}
                   </TableCell>
@@ -90,7 +93,7 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
             ) : (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center">
-                  No maintenance actions found.
+                  {t('noActionsFound')}
                 </TableCell>
               </TableRow>
             )}

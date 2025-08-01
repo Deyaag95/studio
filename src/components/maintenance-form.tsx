@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useTranslation } from "@/lib/i18n";
 
 const formSchema = z.object({
   equipmentId: z.string().min(1, "Equipment ID is required."),
@@ -20,8 +21,15 @@ interface MaintenanceFormProps {
 }
 
 export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
+  const { t } = useTranslation();
+
+  const dynamicSchema = z.object({
+    equipmentId: z.string().min(1, t('equipmentIdRequired')),
+    description: z.string().min(1, t('descriptionRequired')),
+  });
+
   const form = useForm<MaintenanceFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(dynamicSchema),
     defaultValues: {
       equipmentId: "",
       description: "",
@@ -36,7 +44,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
           name="equipmentId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Equipment ID</FormLabel>
+              <FormLabel>{t('equipmentId')}</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., EQP-001" {...field} />
               </FormControl>
@@ -49,15 +57,15 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>{t('description')}</FormLabel>
               <FormControl>
-                <Textarea placeholder="Describe the maintenance action required..." {...field} />
+                <Textarea placeholder={t('descriptionPlaceholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">Save Action</Button>
+        <Button type="submit" className="w-full">{t('saveAction')}</Button>
       </form>
     </Form>
   );

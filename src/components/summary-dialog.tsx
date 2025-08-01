@@ -3,6 +3,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sparkles } from "lucide-react";
+import { useTranslation } from "@/lib/i18n";
 
 interface SummaryDialogProps {
   isOpen: boolean;
@@ -12,16 +13,18 @@ interface SummaryDialogProps {
 }
 
 export default function SummaryDialog({ isOpen, setOpen, content, isLoading }: SummaryDialogProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
-            AI-Generated Summary
+            {t('aiSummaryTitle')}
           </DialogTitle>
           <DialogDescription>
-            This summary highlights recurring issues and potential systemic problems based on the action history.
+            {t('aiSummaryDescription')}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4 space-y-4">
