@@ -52,7 +52,10 @@ export default function Home() {
     return () => unsubscribe();
   }, []);
 
-  const equipmentIds = useMemo(() => ["all", ...Array.from(new Set(actions.map(a => a.equipmentId)))], [actions]);
+  const equipmentIds = useMemo(() => {
+    const ids = Array.from(new Set(actions.map(a => a.equipmentId).filter(id => !!id)));
+    return ["all", ...ids];
+  }, [actions]);
 
   // --- DATABASE: CREATING AND UPDATING RECORDS ---
   // This function is called when you submit the form.
