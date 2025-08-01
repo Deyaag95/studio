@@ -94,6 +94,7 @@ export default function Home() {
       } else {
         const newActionData = {
           ...data,
+          user: user?.email || "N/A",
           date: new Date(),
         };
         const docRef = await addDoc(collection(db, "maintenanceActions"), newActionData);
@@ -208,6 +209,8 @@ export default function Home() {
       </div>
     );
   }
+  
+  const formDefaultValues = editingAction ? editingAction : { user: user?.email || '' };
 
   return (
     <div className="min-h-screen w-full bg-background">
@@ -254,7 +257,7 @@ export default function Home() {
                 </DialogHeader>
                 <MaintenanceForm
                   onSubmit={handleFormSubmit}
-                  defaultValues={editingAction || undefined}
+                  defaultValues={formDefaultValues}
                   isEditing={!!editingAction}
                 />
               </DialogContent>
@@ -349,3 +352,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

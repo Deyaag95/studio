@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const formSchema = z.object({
   equipmentId: z.string().min(1, "Equipment ID is required."),
-  user: z.string().min(1, "User is required."),
+  user: z.string(), // User field is now optional in the form schema
   description: z.string().min(1, "Description is required."),
   status: z.enum(["Pending", "Done"]),
 });
@@ -32,7 +32,7 @@ export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = f
 
   const dynamicSchema = z.object({
     equipmentId: z.string().min(1, t('equipmentIdRequired')),
-    user: z.string().min(1, t('userRequired')),
+    user: z.string(),
     description: z.string().min(1, t('descriptionRequired')),
     status: z.enum(["Pending", "Done"]),
   });
@@ -81,10 +81,10 @@ export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = f
           control={form.control}
           name="user"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="hidden">
               <FormLabel>{t('user')}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Alice" {...field} />
+                <Input {...field} readOnly />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -131,3 +131,5 @@ export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = f
     </Form>
   );
 }
+
+    
