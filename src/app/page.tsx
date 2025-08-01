@@ -16,16 +16,13 @@ import SummaryDialog from "@/components/summary-dialog";
 import MaintenanceChart from "@/components/maintenance-chart";
 import CreateUserForm from "@/components/create-user-form";
 import type { MaintenanceAction } from "@/lib/types";
-import { summarizeActionHistory } from "@/app/actions";
+import { summarizeActionHistory, createUser } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import * as z from "zod";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-
 
 const createUserSchema = z.object({
   email: z.string().email(),
@@ -138,20 +135,7 @@ export default function Home() {
   
   const handleCreateUser = async (data: CreateUserFormValues) => {
     try {
-      const response = await fetch('/api/create-user', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'An unknown error occurred.');
-      }
-
+      const result = await createUser(data);
       toast({
         title: "User Created",
         description: `Successfully created user: ${result.email}`,

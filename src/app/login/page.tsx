@@ -15,6 +15,7 @@ import { Wrench } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { auth } from '@/lib/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { loginUser } from '@/app/actions';
 
 
 const loginSchema = z.object({
@@ -64,21 +65,10 @@ export default function LoginPage() {
       }
 
       // 2. Attempt to sign in with Firestore (Standard user check)
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        // Use a generic error to avoid telling attackers if an email exists
-        throw new Error('Invalid credentials. Please check your email and password.');
-      }
-
+      const result = await loginUser(data);
+      
       // Store user info in session storage to persist login state
-      sessionStorage.setItem('user', JSON.stringify({ ...result.user, isAdmin: false }));
+      sessionStorage.setItem('user', JSON.stringify({ ...result, isAdmin: false }));
       router.push('/');
 
     } catch (error: any) {

@@ -3,7 +3,7 @@ import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 
-const firebaseConfig = {
+export const firebaseConfig = {
   "projectId": "actionlog-70vg9",
   "appId": "1:959094553241:web:cd31618fc57dab6ad51608",
   "storageBucket": "actionlog-70vg9.firebasestorage.app",
