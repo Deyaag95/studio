@@ -16,7 +16,7 @@ interface LanguageContextType {
   t: (key: keyof Translations) => string;
 }
 
-const translations = { en, ar };
+const translations: Record<Language, Translations> = { en, ar };
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
@@ -40,16 +40,17 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   }, [language, isMounted]);
 
   const t = useCallback((key: keyof Translations): string => {
-    const langTranslations = translations[language] || translations.en;
-    return langTranslations[key] || translations.en[key] || String(key);
+    return translations[language][key] || String(key);
   }, [language]);
 
   if (!isMounted) {
     return null; 
   }
 
+  const contextValue = { language, setLanguage, t };
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={contextValue}>
       {children}
     </LanguageContext.Provider>
   );
