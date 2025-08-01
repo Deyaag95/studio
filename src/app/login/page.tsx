@@ -70,8 +70,8 @@ export default function LoginPage() {
                     throw new Error("Incorrect password. Please try again.");
                 }
 
-                // If Firestore "login" is successful
-                sessionStorage.setItem('user', JSON.stringify({ uid: userDoc.id, email: userData.email, isAdmin: userData.isAdmin || false }));
+                // If Firestore "login" is successful, set isAdmin to false.
+                sessionStorage.setItem('user', JSON.stringify({ uid: userDoc.id, email: userData.email, isAdmin: false }));
                 router.push('/');
 
             } catch (firestoreError: any) {
