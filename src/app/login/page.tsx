@@ -58,7 +58,7 @@ export default function LoginPage() {
         const user = {
             uid: userDoc.id,
             email: userData.email,
-            isAdmin: userData.isAdmin === true,
+            isAdmin: userData.isAdmin === "true",
         };
 
         sessionStorage.setItem('user', JSON.stringify(user));
