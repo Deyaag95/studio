@@ -10,14 +10,19 @@ interface MaintenanceChartProps {
   actions: MaintenanceAction[];
 }
 
+const isValidDate = (date: any) => {
+  return date && !isNaN(new Date(date).getTime());
+};
+
 export default function MaintenanceChart({ actions }: MaintenanceChartProps) {
   const chartData = React.useMemo(() => {
-    if (actions.length === 0) {
+    const validActions = actions.filter(a => isValidDate(a.date));
+    if (validActions.length === 0) {
       return [];
     }
     
     // Determine the date range from the actions
-    const dates = actions.map(a => toDate(new Date(a.date)));
+    const dates = validActions.map(a => toDate(new Date(a.date)));
     const startDate = startOfWeek(dates.reduce((a, b) => a < b ? a : b));
     const endDate = endOfWeek(dates.reduce((a, b) => a > b ? a : b));
 
@@ -27,7 +32,7 @@ export default function MaintenanceChart({ actions }: MaintenanceChartProps) {
     // Group actions by day
     const groupedByDay = dateInterval.map(day => {
       const formattedDay = format(day, 'yyyy-MM-dd');
-      const actionsOnDay = actions.filter(a => format(new Date(a.date), 'yyyy-MM-dd') === formattedDay);
+      const actionsOnDay = validActions.filter(a => format(new Date(a.date), 'yyyy-MM-dd') === formattedDay);
       return {
         date: format(day, 'MMM d'),
         Pending: actionsOnDay.filter(a => a.status === 'Pending').length,

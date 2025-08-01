@@ -25,6 +25,10 @@ interface MaintenanceTableProps {
 export default function MaintenanceTable({ actions, onSetStatus, onGenerateSummary, highlightedRowId, onEdit, onDelete }: MaintenanceTableProps) {
   const { t } = useTranslation();
 
+  const isValidDate = (date: any) => {
+    return date && !isNaN(new Date(date).getTime());
+  };
+
   return (
     <TooltipProvider>
       <div className="rounded-md border">
@@ -46,7 +50,9 @@ export default function MaintenanceTable({ actions, onSetStatus, onGenerateSumma
                   key={action.id}
                   className={cn(highlightedRowId === action.id && 'animate-highlight')}
                 >
-                  <TableCell className="font-medium whitespace-nowrap">{format(new Date(action.date), "MMM d, yyyy")}</TableCell>
+                  <TableCell className="font-medium whitespace-nowrap">
+                    {isValidDate(action.date) ? format(new Date(action.date), "MMM d, yyyy") : 'Invalid Date'}
+                  </TableCell>
                   <TableCell className="whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <span>{action.equipmentId}</span>
