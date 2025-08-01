@@ -15,9 +15,9 @@ import MaintenanceForm from "@/components/maintenance-form";
 import SummaryDialog from "@/components/summary-dialog";
 import type { MaintenanceAction } from "@/lib/types";
 import { summarizeActionHistory } from "@/app/actions";
-import { useTranslation } from "@/lib/i18n";
+import { useTranslation } from "@/lib/i18n.tsx";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, onSnapshot } from "firebase/firestore";
+import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "firebase/firestore";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -35,11 +35,11 @@ export default function Home() {
   useEffect(() => {
     const actionsCollection = collection(db, 'maintenanceActions');
     const q = query(actionsCollection, orderBy("date", "desc"));
-
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const actionsData = querySnapshot.docs.map(doc => ({
         id: doc.id,
-        ...doc.data()
+        ...doc.data(),
+        date: doc.data().date,
       } as MaintenanceAction));
       setActions(actionsData);
     });
