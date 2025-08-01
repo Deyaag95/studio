@@ -97,11 +97,11 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
                           <Edit className="mr-2 h-4 w-4" />
                           <span>{t('edit')}</span>
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onSetStatus(action.id, 'Done')} disabled={action.status === 'Done'}>
+                        <DropdownMenuItem onClick={() => onSetStatus(action.id, action.status === 'Pending' ? 'Done' : 'Pending')} disabled={action.status === 'Done'}>
                           <CheckCircle2 className="mr-2 h-4 w-4" />
                           <span>{t('markAsDone')}</span>
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onDelete(action.id)} className="text-destructive">
+                        <DropdownMenuItem onClick={() => onDelete(action.id)} className="text-destructive focus:text-destructive">
                           <Trash2 className="mr-2 h-4 w-4" />
                           <span>{t('delete')}</span>
                         </DropdownMenuItem>

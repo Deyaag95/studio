@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/lib/i18n";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const formSchema = z.object({
   equipmentId: z.string().min(1, "Equipment ID is required."),
@@ -22,9 +23,10 @@ type MaintenanceFormValues = z.infer<typeof formSchema>;
 interface MaintenanceFormProps {
   onSubmit: (data: MaintenanceFormValues) => void;
   defaultValues?: Partial<MaintenanceFormValues>;
+  isEditing?: boolean;
 }
 
-export default function MaintenanceForm({ onSubmit, defaultValues }: MaintenanceFormProps) {
+export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = false }: MaintenanceFormProps) {
   const { t } = useTranslation();
 
   const dynamicSchema = z.object({
@@ -84,6 +86,29 @@ export default function MaintenanceForm({ onSubmit, defaultValues }: Maintenance
             </FormItem>
           )}
         />
+        {isEditing && (
+          <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('status')}</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('selectStatus')} />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="Pending">{t('pending')}</SelectItem>
+                    <SelectItem value="Done">{t('done')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <Button type="submit" className="w-full">{t('saveAction')}</Button>
       </form>
     </Form>

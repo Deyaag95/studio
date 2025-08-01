@@ -61,7 +61,7 @@ export default function Home() {
     if (editingAction) {
       // Update existing action
       const updatedActions = actions.map(action =>
-        action.id === editingAction.id ? { ...action, ...data } : action
+        action.id === editingAction.id ? { ...action, ...data, date: editingAction.date } : action
       );
       setActions(updatedActions);
       setHighlightedRowId(editingAction.id);
@@ -71,7 +71,6 @@ export default function Home() {
         ...data,
         id: (actions.length > 0 ? Math.max(...actions.map(a => parseInt(a.id))) + 1 : 1).toString(),
         date: new Date().toISOString(),
-        status: 'Pending',
       };
       const updatedActions = [newAction, ...actions];
       setActions(updatedActions);
@@ -81,7 +80,11 @@ export default function Home() {
   };
 
   const handleSetStatus = (id: string, status: 'Pending' | 'Done') => {
-    setActions(prev => prev.map(action => action.id === id ? { ...action, status } : action));
+    setActions(prev => {
+      const newActions = prev.map(action => action.id === id ? { ...action, status } : action);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newActions));
+      return newActions;
+    });
     setHighlightedRowId(id);
   };
   
@@ -99,7 +102,9 @@ export default function Home() {
 
   const confirmDelete = () => {
     if (actionToDelete) {
-      setActions(actions.filter(a => a.id !== actionToDelete));
+      const newActions = actions.filter(a => a.id !== actionToDelete);
+      setActions(newActions);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newActions));
       setActionToDelete(null);
     }
   };
@@ -161,6 +166,7 @@ export default function Home() {
                 <MaintenanceForm
                   onSubmit={handleFormSubmit}
                   defaultValues={editingAction || undefined}
+                  isEditing={!!editingAction}
                 />
               </DialogContent>
             </Dialog>
