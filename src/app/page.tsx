@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import MaintenanceTable from "@/components/maintenance-table";
 import MaintenanceForm from "@/components/maintenance-form";
 import SummaryDialog from "@/components/summary-dialog";
+import MaintenanceChart from "@/components/maintenance-chart";
 import type { MaintenanceAction } from "@/lib/types";
 import { summarizeActionHistory } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
@@ -147,6 +148,14 @@ export default function Home() {
       setSummaryLoading(false);
     }
   };
+  
+  const filteredActions = useMemo(() => {
+    return actions
+      .filter(action => 
+        (filters.equipmentId === 'all' || action.equipmentId === filters.equipmentId) &&
+        (filters.status === 'all' || action.status === filters.status)
+      );
+  }, [actions, filters]);
 
   return (
     <div className="min-h-screen w-full bg-background">
@@ -181,6 +190,15 @@ export default function Home() {
           </div>
         </header>
 
+        <Card className="mb-8">
+          <CardHeader>
+              <CardTitle className="text-xl">Activity Overview</CardTitle>
+          </CardHeader>
+          <CardContent>
+              <MaintenanceChart actions={filteredActions} />
+          </CardContent>
+        </Card>
+        
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
@@ -224,8 +242,7 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             <MaintenanceTable
-              actions={actions}
-              filters={filters}
+              actions={filteredActions}
               onSetStatus={handleSetStatus}
               onGenerateSummary={handleGenerateSummary}
               highlightedRowId={highlightedRowId}

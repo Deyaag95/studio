@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { useMemo } from "react";
 import { format } from "date-fns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -16,10 +15,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 interface MaintenanceTableProps {
   actions: MaintenanceAction[];
-  filters: {
-    equipmentId: string;
-    status: string;
-  };
   onSetStatus: (id: string, status: "Pending" | "Done") => void;
   onGenerateSummary: (equipmentId: string) => void;
   highlightedRowId: string | null;
@@ -27,16 +22,8 @@ interface MaintenanceTableProps {
   onDelete: (id: string) => void;
 }
 
-export default function MaintenanceTable({ actions, filters, onSetStatus, onGenerateSummary, highlightedRowId, onEdit, onDelete }: MaintenanceTableProps) {
+export default function MaintenanceTable({ actions, onSetStatus, onGenerateSummary, highlightedRowId, onEdit, onDelete }: MaintenanceTableProps) {
   const { t } = useTranslation();
-  
-  const filteredActions = useMemo(() => {
-    return actions
-      .filter(action => 
-        (filters.equipmentId === 'all' || action.equipmentId === filters.equipmentId) &&
-        (filters.status === 'all' || action.status === filters.status)
-      );
-  }, [actions, filters]);
 
   return (
     <TooltipProvider>
@@ -53,8 +40,8 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredActions.length > 0 ? (
-              filteredActions.map((action) => (
+            {actions.length > 0 ? (
+              actions.map((action) => (
                 <TableRow 
                   key={action.id}
                   className={cn(highlightedRowId === action.id && 'animate-highlight')}
