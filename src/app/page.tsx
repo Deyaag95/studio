@@ -24,9 +24,11 @@ const initialActions: MaintenanceAction[] = [
   { id: '5', date: new Date('2024-07-22T08:45:00Z').toISOString(), equipmentId: 'EQP-001', description: 'Faulty compressor again, needs investigation.', status: 'Pending' },
 ];
 
+const LOCAL_STORAGE_KEY = 'maintenanceActions';
+
 export default function Home() {
   const { t } = useTranslation();
-  const [actions, setActions] = useState<MaintenanceAction[]>(initialActions);
+  const [actions, setActions] = useState<MaintenanceAction[]>([]);
   const [filters, setFilters] = useState({ equipmentId: 'all', status: 'all' });
   const [isFormOpen, setFormOpen] = useState(false);
   const [highlightedRowId, setHighlightedRowId] = useState<string | null>(null);
@@ -35,6 +37,21 @@ export default function Home() {
   const [summaryContent, setSummaryContent] = useState('');
   const [isSummaryLoading, setSummaryLoading] = useState(false);
   
+  useEffect(() => {
+    const savedActions = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (savedActions) {
+      setActions(JSON.parse(savedActions));
+    } else {
+      setActions(initialActions);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (actions.length > 0) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(actions));
+    }
+  }, [actions]);
+
   const equipmentIds = useMemo(() => ["all", ...Array.from(new Set(actions.map(a => a.equipmentId)))], [actions]);
 
   const handleAddAction = (data: Omit<MaintenanceAction, 'id' | 'date' | 'status'>) => {
