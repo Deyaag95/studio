@@ -16,7 +16,7 @@ import SummaryDialog from "@/components/summary-dialog";
 import MaintenanceChart from "@/components/maintenance-chart";
 import CreateUserForm from "@/components/create-user-form";
 import type { MaintenanceAction } from "@/lib/types";
-import { summarizeActionHistory, createNewUser } from "@/app/actions";
+import { summarizeActionHistory } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
@@ -109,15 +109,24 @@ export default function Home() {
   
   const handleCreateUser = async (data: { email: string, password_raw: string }) => {
     try {
-      const result = await createNewUser(data);
-      if (result.success) {
-        toast({
-          title: "User Created",
-          description: `Successfully created user: ${result.email}`,
-        });
-      } else {
-        throw new Error(result.error || "An unknown error occurred.");
+      const response = await fetch('/api/create-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: data.email, password: data.password_raw }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'An unknown error occurred.');
       }
+
+      toast({
+        title: "User Created",
+        description: `Successfully created user: ${result.email}`,
+      });
     } catch (error: any) {
       console.error("Failed to create user:", error);
       toast({
@@ -352,5 +361,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
