@@ -16,16 +16,8 @@ import SummaryDialog from "@/components/summary-dialog";
 import type { MaintenanceAction } from "@/lib/types";
 import { summarizeActionHistory } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n";
-
-const initialActions: MaintenanceAction[] = [
-  { id: '1', date: new Date('2024-07-15T09:00:00Z').toISOString(), equipmentId: 'EQP-001', user: 'Alice', description: 'Replaced faulty compressor unit.', status: 'Done' },
-  { id: '2', date: new Date('2024-07-18T14:30:00Z').toISOString(), equipmentId: 'EQP-002', user: 'Bob', description: 'Calibrate pressure sensors.', status: 'Pending' },
-  { id: '3', date: new Date('2024-07-20T11:00:00Z').toISOString(), equipmentId: 'EQP-001', user: 'Alice', description: 'Check and tighten all hydraulic fittings.', status: 'Pending' },
-  { id: '4', date: new Date('2024-07-21T16:00:00Z').toISOString(), equipmentId: 'EQP-003', user: 'Charlie', description: 'Annual service and oil change.', status: 'Done' },
-  { id: '5', date: new Date('2024-07-22T08:45:00Z').toISOString(), equipmentId: 'EQP-001', user: 'Alice', description: 'Faulty compressor again, needs investigation.', status: 'Pending' },
-];
-
-const LOCAL_STORAGE_KEY = 'maintenanceActions';
+import { db } from "@/lib/firebase";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, onSnapshot } from "firebase/firestore";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -41,51 +33,53 @@ export default function Home() {
   const [isSummaryLoading, setSummaryLoading] = useState(false);
 
   useEffect(() => {
-    const savedActions = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (savedActions) {
-      setActions(JSON.parse(savedActions));
-    } else {
-      setActions(initialActions);
-    }
-  }, []);
+    const actionsCollection = collection(db, 'maintenanceActions');
+    const q = query(actionsCollection, orderBy("date", "desc"));
 
-  useEffect(() => {
-    if (actions.length > 0) {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(actions));
-    }
-  }, [actions]);
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const actionsData = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as MaintenanceAction));
+      setActions(actionsData);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const equipmentIds = useMemo(() => ["all", ...Array.from(new Set(actions.map(a => a.equipmentId)))], [actions]);
 
-  const handleFormSubmit = (data: Omit<MaintenanceAction, 'id' | 'date'>) => {
-    if (editingAction) {
-      // Update existing action
-      const updatedActions = actions.map(action =>
-        action.id === editingAction.id ? { ...action, ...data, date: editingAction.date } : action
-      );
-      setActions(updatedActions);
-      setHighlightedRowId(editingAction.id);
-    } else {
-      // Add new action
-      const newAction: MaintenanceAction = {
-        ...data,
-        id: (actions.length > 0 ? Math.max(...actions.map(a => parseInt(a.id))) + 1 : 1).toString(),
-        date: new Date().toISOString(),
-      };
-      const updatedActions = [newAction, ...actions];
-      setActions(updatedActions);
-      setHighlightedRowId(newAction.id);
+  const handleFormSubmit = async (data: Omit<MaintenanceAction, 'id' | 'date'>) => {
+    try {
+      if (editingAction) {
+        // Update existing action
+        const actionDoc = doc(db, "maintenanceActions", editingAction.id);
+        await updateDoc(actionDoc, { ...data });
+        setHighlightedRowId(editingAction.id);
+      } else {
+        // Add new action
+        const newActionData = {
+          ...data,
+          date: new Date().toISOString(),
+        };
+        const docRef = await addDoc(collection(db, "maintenanceActions"), newActionData);
+        setHighlightedRowId(docRef.id);
+      }
+    } catch (e) {
+      console.error("Error adding/updating document: ", e);
+    } finally {
+      closeForm();
     }
-    closeForm();
   };
 
-  const handleSetStatus = (id: string, status: 'Pending' | 'Done') => {
-    setActions(prev => {
-      const newActions = prev.map(action => action.id === id ? { ...action, status } : action);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newActions));
-      return newActions;
-    });
-    setHighlightedRowId(id);
+  const handleSetStatus = async (id: string, status: 'Pending' | 'Done') => {
+    try {
+      const actionDoc = doc(db, "maintenanceActions", id);
+      await updateDoc(actionDoc, { status });
+      setHighlightedRowId(id);
+    } catch (e) {
+      console.error("Error updating status: ", e);
+    }
   };
   
   const handleEdit = (id: string) => {
@@ -100,12 +94,14 @@ export default function Home() {
     setActionToDelete(id);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (actionToDelete) {
-      const newActions = actions.filter(a => a.id !== actionToDelete);
-      setActions(newActions);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newActions));
-      setActionToDelete(null);
+      try {
+        await deleteDoc(doc(db, "maintenanceActions", actionToDelete));
+        setActionToDelete(null);
+      } catch (e) {
+        console.error("Error deleting document: ", e);
+      }
     }
   };
 
