@@ -10,8 +10,15 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import * as admin from 'firebase-admin';
+
+// Initialize Firebase Admin SDK if not already initialized
+if (!admin.apps.length) {
+  // When running in a Google Cloud environment, the SDK will automatically
+  // detect the service account credentials.
+  admin.initializeApp();
+}
 
 const CreateUserInputSchema = z.object({
   email: z.string().email(),
@@ -38,13 +45,6 @@ const createUserFlow = ai.defineFlow(
     outputSchema: CreateUserOutputSchema,
   },
   async (input) => {
-    // Initialize Firebase Admin SDK if not already initialized
-    if (!admin.apps.length) {
-      // When running in a Google Cloud environment, the SDK will automatically
-      // detect the service account credentials.
-      admin.initializeApp();
-    }
-    
     try {
       const userRecord = await admin.auth().createUser({
         email: input.email,
