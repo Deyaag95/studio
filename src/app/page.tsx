@@ -23,10 +23,14 @@ import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, order
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
-type CreateUserFormValues = {
-  email: string;
-  password?: string;
-};
+type CreateUserFormValues = z.infer<typeof createUserSchema>;
+import { z } from "zod";
+
+const createUserSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
 
 type User = {
   uid: string;
@@ -383,4 +387,5 @@ export default function Home() {
       </AlertDialog>
     </div>
   );
-}
+
+    
