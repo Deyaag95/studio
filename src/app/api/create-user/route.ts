@@ -9,6 +9,8 @@ if (!admin.apps.length) {
   admin.initializeApp();
 }
 
+const db = admin.firestore();
+
 const CreateUserSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
@@ -23,6 +25,14 @@ export async function POST(req: Request) {
       email,
       password,
     });
+
+    // Create user document in Firestore
+    await db.collection('users').doc(userRecord.uid).set({
+      uid: userRecord.uid,
+      email: userRecord.email,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
 
     return NextResponse.json({
       uid: userRecord.uid,
