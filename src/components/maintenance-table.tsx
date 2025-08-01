@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Circle, CheckCircle2, Sparkles, MoreVertical, Trash2, Edit } from "lucide-react";
 import type { MaintenanceAction } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { useTranslation } from "@/lib/i18n";
+import { useTranslation } from "@/lib/i18n.tsx";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface MaintenanceTableProps {
@@ -30,13 +30,12 @@ interface MaintenanceTableProps {
 export default function MaintenanceTable({ actions, filters, onSetStatus, onGenerateSummary, highlightedRowId, onEdit, onDelete }: MaintenanceTableProps) {
   const { t } = useTranslation();
   
-  const filteredAndSortedActions = useMemo(() => {
+  const filteredActions = useMemo(() => {
     return actions
       .filter(action => 
         (filters.equipmentId === 'all' || action.equipmentId === filters.equipmentId) &&
         (filters.status === 'all' || action.status === filters.status)
-      )
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      );
   }, [actions, filters]);
 
   return (
@@ -54,8 +53,8 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredAndSortedActions.length > 0 ? (
-              filteredAndSortedActions.map((action) => (
+            {filteredActions.length > 0 ? (
+              filteredActions.map((action) => (
                 <TableRow 
                   key={action.id}
                   className={cn(highlightedRowId === action.id && 'animate-highlight')}
