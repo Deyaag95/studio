@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -7,10 +8,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Circle, CheckCircle2, Sparkles } from "lucide-react";
+import { Circle, CheckCircle2, Sparkles, MoreVertical, Trash2, Edit } from "lucide-react";
 import type { MaintenanceAction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface MaintenanceTableProps {
   actions: MaintenanceAction[];
@@ -21,9 +23,11 @@ interface MaintenanceTableProps {
   onSetStatus: (id: string, status: "Pending" | "Done") => void;
   onGenerateSummary: (equipmentId: string) => void;
   highlightedRowId: string | null;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
-export default function MaintenanceTable({ actions, filters, onSetStatus, onGenerateSummary, highlightedRowId }: MaintenanceTableProps) {
+export default function MaintenanceTable({ actions, filters, onSetStatus, onGenerateSummary, highlightedRowId, onEdit, onDelete }: MaintenanceTableProps) {
   const { t } = useTranslation();
   
   const filteredAndSortedActions = useMemo(() => {
@@ -73,7 +77,7 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
                   </TableCell>
                   <TableCell>{action.description}</TableCell>
                   <TableCell>
-                    <Badge variant={action.status === 'Done' ? 'default' : 'secondary'} className={action.status === 'Done' ? 'bg-primary/90' : 'bg-yellow-500/80 text-foreground'}>
+                    <Badge variant={action.status === 'Done' ? 'default' : 'secondary'} className={cn('cursor-pointer', action.status === 'Done' ? 'bg-primary/90' : 'bg-yellow-500/80 text-foreground')} onClick={() => onSetStatus(action.id, action.status === 'Pending' ? 'Done' : 'Pending')}>
                       {action.status === 'Done' ? 
                         <CheckCircle2 className="mr-2 h-4 w-4" /> : 
                         <Circle className="mr-2 h-4 w-4" />
@@ -82,11 +86,27 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    {action.status === 'Pending' && (
-                      <Button variant="outline" size="sm" onClick={() => onSetStatus(action.id, 'Done')}>
-                        {t('markAsDone')}
-                      </Button>
-                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => onEdit(action.id)}>
+                          <Edit className="mr-2 h-4 w-4" />
+                          <span>{t('edit')}</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onSetStatus(action.id, 'Done')} disabled={action.status === 'Done'}>
+                          <CheckCircle2 className="mr-2 h-4 w-4" />
+                          <span>{t('markAsDone')}</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onDelete(action.id)} className="text-destructive">
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          <span>{t('delete')}</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))

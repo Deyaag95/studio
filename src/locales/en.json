@@ -1,7 +1,9 @@
+
 {
   "title": "ActionLog",
   "logNewAction": "Log New Action",
   "logNewMaintenanceAction": "Log New Maintenance Action",
+  "editMaintenanceAction": "Edit Maintenance Action",
   "filterRecords": "Filter Records",
   "equipmentId": "Equipment ID",
   "selectEquipment": "Select Equipment",
@@ -24,5 +26,10 @@
   "markAsDone": "Mark as Done",
   "noActionsFound": "No maintenance actions found.",
   "aiSummaryTitle": "AI-Generated Summary",
-  "aiSummaryDescription": "This summary highlights recurring issues and potential systemic problems based on the action history."
+  "aiSummaryDescription": "This summary highlights recurring issues and potential systemic problems based on the action history.",
+  "edit": "Edit",
+  "delete": "Delete",
+  "confirmDeletionTitle": "Are you sure?",
+  "confirmDeletionDescription": "This action cannot be undone. This will permanently delete the maintenance record.",
+  "cancel": "Cancel"
 }

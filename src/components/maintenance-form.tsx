@@ -1,5 +1,7 @@
+
 "use client";
 
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -12,20 +14,23 @@ import { useTranslation } from "@/lib/i18n";
 const formSchema = z.object({
   equipmentId: z.string().min(1, "Equipment ID is required."),
   description: z.string().min(1, "Description is required."),
+  status: z.enum(["Pending", "Done"]),
 });
 
 type MaintenanceFormValues = z.infer<typeof formSchema>;
 
 interface MaintenanceFormProps {
   onSubmit: (data: MaintenanceFormValues) => void;
+  defaultValues?: Partial<MaintenanceFormValues>;
 }
 
-export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
+export default function MaintenanceForm({ onSubmit, defaultValues }: MaintenanceFormProps) {
   const { t } = useTranslation();
 
   const dynamicSchema = z.object({
     equipmentId: z.string().min(1, t('equipmentIdRequired')),
     description: z.string().min(1, t('descriptionRequired')),
+    status: z.enum(["Pending", "Done"]),
   });
 
   const form = useForm<MaintenanceFormValues>({
@@ -33,8 +38,22 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
     defaultValues: {
       equipmentId: "",
       description: "",
+      status: "Pending",
+      ...defaultValues
     },
   });
+
+  useEffect(() => {
+    if (defaultValues) {
+      form.reset({
+        equipmentId: "",
+        description: "",
+        status: "Pending",
+        ...defaultValues
+      });
+    }
+  }, [defaultValues, form]);
+
 
   return (
     <Form {...form}>

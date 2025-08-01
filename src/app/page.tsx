@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import MaintenanceTable from "@/components/maintenance-table";
 import MaintenanceForm from "@/components/maintenance-form";
 import SummaryDialog from "@/components/summary-dialog";
@@ -31,12 +32,14 @@ export default function Home() {
   const [actions, setActions] = useState<MaintenanceAction[]>([]);
   const [filters, setFilters] = useState({ equipmentId: 'all', status: 'all' });
   const [isFormOpen, setFormOpen] = useState(false);
+  const [editingAction, setEditingAction] = useState<MaintenanceAction | null>(null);
+  const [actionToDelete, setActionToDelete] = useState<string | null>(null);
   const [highlightedRowId, setHighlightedRowId] = useState<string | null>(null);
 
   const [isSummaryOpen, setSummaryOpen] = useState(false);
   const [summaryContent, setSummaryContent] = useState('');
   const [isSummaryLoading, setSummaryLoading] = useState(false);
-  
+
   useEffect(() => {
     const savedActions = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (savedActions) {
@@ -54,17 +57,27 @@ export default function Home() {
 
   const equipmentIds = useMemo(() => ["all", ...Array.from(new Set(actions.map(a => a.equipmentId)))], [actions]);
 
-  const handleAddAction = (data: Omit<MaintenanceAction, 'id' | 'date' | 'status'>) => {
-    const newAction: MaintenanceAction = {
-      ...data,
-      id: (actions.length + 1).toString(),
-      date: new Date().toISOString(),
-      status: 'Pending',
-    };
-    const updatedActions = [newAction, ...actions];
-    setActions(updatedActions);
-    setFormOpen(false);
-    setHighlightedRowId(newAction.id);
+  const handleFormSubmit = (data: Omit<MaintenanceAction, 'id' | 'date'>) => {
+    if (editingAction) {
+      // Update existing action
+      const updatedActions = actions.map(action =>
+        action.id === editingAction.id ? { ...action, ...data } : action
+      );
+      setActions(updatedActions);
+      setHighlightedRowId(editingAction.id);
+    } else {
+      // Add new action
+      const newAction: MaintenanceAction = {
+        ...data,
+        id: (actions.length > 0 ? Math.max(...actions.map(a => parseInt(a.id))) + 1 : 1).toString(),
+        date: new Date().toISOString(),
+        status: 'Pending',
+      };
+      const updatedActions = [newAction, ...actions];
+      setActions(updatedActions);
+      setHighlightedRowId(newAction.id);
+    }
+    closeForm();
   };
 
   const handleSetStatus = (id: string, status: 'Pending' | 'Done') => {
@@ -72,6 +85,30 @@ export default function Home() {
     setHighlightedRowId(id);
   };
   
+  const handleEdit = (id: string) => {
+    const actionToEdit = actions.find(a => a.id === id);
+    if (actionToEdit) {
+      setEditingAction(actionToEdit);
+      setFormOpen(true);
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    setActionToDelete(id);
+  };
+
+  const confirmDelete = () => {
+    if (actionToDelete) {
+      setActions(actions.filter(a => a.id !== actionToDelete));
+      setActionToDelete(null);
+    }
+  };
+
+  const closeForm = () => {
+    setEditingAction(null);
+    setFormOpen(false);
+  };
+
   useEffect(() => {
     if (highlightedRowId) {
       const timer = setTimeout(() => setHighlightedRowId(null), 2000);
@@ -107,7 +144,10 @@ export default function Home() {
             <h1 className="text-3xl font-bold font-headline text-foreground">{t('title')}</h1>
           </div>
           <div className="flex items-center gap-4">
-            <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
+            <Dialog open={isFormOpen} onOpenChange={(isOpen) => {
+              if (!isOpen) closeForm();
+              else setFormOpen(true);
+            }}>
               <DialogTrigger asChild>
                 <Button>
                   <PlusCircle className="mr-2" />
@@ -116,9 +156,12 @@ export default function Home() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle>{t('logNewMaintenanceAction')}</DialogTitle>
+                  <DialogTitle>{editingAction ? t('editMaintenanceAction') : t('logNewMaintenanceAction')}</DialogTitle>
                 </DialogHeader>
-                <MaintenanceForm onSubmit={handleAddAction} />
+                <MaintenanceForm
+                  onSubmit={handleFormSubmit}
+                  defaultValues={editingAction || undefined}
+                />
               </DialogContent>
             </Dialog>
           </div>
@@ -172,6 +215,8 @@ export default function Home() {
               onSetStatus={handleSetStatus}
               onGenerateSummary={handleGenerateSummary}
               highlightedRowId={highlightedRowId}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
             />
           </CardContent>
         </Card>
@@ -183,6 +228,21 @@ export default function Home() {
         content={summaryContent}
         isLoading={isSummaryLoading}
       />
+
+      <AlertDialog open={!!actionToDelete} onOpenChange={(isOpen) => !isOpen && setActionToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('confirmDeletionTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('confirmDeletionDescription')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setActionToDelete(null)}>{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>{t('delete')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
