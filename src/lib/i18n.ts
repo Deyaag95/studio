@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
@@ -21,39 +20,31 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
   const [language, setLanguage] = useState<Language>('en');
-  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     const storedLang = localStorage.getItem('language') as Language;
     if (storedLang && ['en', 'ar'].includes(storedLang)) {
       setLanguage(storedLang);
     }
-    setIsMounted(true);
   }, []);
 
   useEffect(() => {
-    if (isMounted) {
+    if (typeof window !== 'undefined') {
       document.documentElement.lang = language;
       document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
       localStorage.setItem('language', language);
     }
-  }, [language, isMounted]);
+  }, [language]);
 
   const t = useCallback((key: keyof Translations): string => {
     return translations[language]?.[key] || String(key);
   }, [language]);
-  
-  const contextValue = useMemo(() => {
-    return {
-      language,
-      setLanguage,
-      t,
-    };
-  }, [language, t]);
 
-  if (!isMounted) {
-    return null; 
-  }
+  const contextValue = useMemo(() => ({
+    language,
+    setLanguage,
+    t,
+  }), [language, setLanguage, t]);
 
   return (
     <LanguageContext.Provider value={contextValue}>
