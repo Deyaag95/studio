@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const formSchema = z.object({
   equipmentId: z.string().min(1, "Equipment ID is required."),
+  user: z.string().min(1, "User is required."),
   description: z.string().min(1, "Description is required."),
   status: z.enum(["Pending", "Done"]),
 });
@@ -31,6 +32,7 @@ export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = f
 
   const dynamicSchema = z.object({
     equipmentId: z.string().min(1, t('equipmentIdRequired')),
+    user: z.string().min(1, t('userRequired')),
     description: z.string().min(1, t('descriptionRequired')),
     status: z.enum(["Pending", "Done"]),
   });
@@ -39,6 +41,7 @@ export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = f
     resolver: zodResolver(dynamicSchema),
     defaultValues: {
       equipmentId: "",
+      user: "",
       description: "",
       status: "Pending",
       ...defaultValues
@@ -49,6 +52,7 @@ export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = f
     if (defaultValues) {
       form.reset({
         equipmentId: "",
+        user: "",
         description: "",
         status: "Pending",
         ...defaultValues
@@ -68,6 +72,19 @@ export default function MaintenanceForm({ onSubmit, defaultValues, isEditing = f
               <FormLabel>{t('equipmentId')}</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., EQP-001" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="user"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('user')}</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Alice" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

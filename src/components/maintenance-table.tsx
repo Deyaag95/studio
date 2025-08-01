@@ -47,6 +47,7 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
             <TableRow>
               <TableHead>{t('date')}</TableHead>
               <TableHead>{t('equipmentId')}</TableHead>
+              <TableHead>{t('user')}</TableHead>
               <TableHead>{t('description')}</TableHead>
               <TableHead>{t('status')}</TableHead>
               <TableHead className="text-right">{t('actions')}</TableHead>
@@ -75,6 +76,7 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
                       </Tooltip>
                     </div>
                   </TableCell>
+                  <TableCell>{action.user}</TableCell>
                   <TableCell>{action.description}</TableCell>
                   <TableCell>
                     <Badge variant={action.status === 'Done' ? 'default' : 'secondary'} className={cn('cursor-pointer', action.status === 'Done' ? 'bg-primary/90' : 'bg-yellow-500/80 text-foreground')} onClick={() => onSetStatus(action.id, action.status === 'Pending' ? 'Done' : 'Pending')}>
@@ -112,7 +114,7 @@ export default function MaintenanceTable({ actions, filters, onSetStatus, onGene
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
+                <TableCell colSpan={6} className="h-24 text-center">
                   {t('noActionsFound')}
                 </TableCell>
               </TableRow>

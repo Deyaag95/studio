@@ -18,11 +18,11 @@ import { summarizeActionHistory } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n";
 
 const initialActions: MaintenanceAction[] = [
-  { id: '1', date: new Date('2024-07-15T09:00:00Z').toISOString(), equipmentId: 'EQP-001', description: 'Replaced faulty compressor unit.', status: 'Done' },
-  { id: '2', date: new Date('2024-07-18T14:30:00Z').toISOString(), equipmentId: 'EQP-002', description: 'Calibrate pressure sensors.', status: 'Pending' },
-  { id: '3', date: new Date('2024-07-20T11:00:00Z').toISOString(), equipmentId: 'EQP-001', description: 'Check and tighten all hydraulic fittings.', status: 'Pending' },
-  { id: '4', date: new Date('2024-07-21T16:00:00Z').toISOString(), equipmentId: 'EQP-003', description: 'Annual service and oil change.', status: 'Done' },
-  { id: '5', date: new Date('2024-07-22T08:45:00Z').toISOString(), equipmentId: 'EQP-001', description: 'Faulty compressor again, needs investigation.', status: 'Pending' },
+  { id: '1', date: new Date('2024-07-15T09:00:00Z').toISOString(), equipmentId: 'EQP-001', user: 'Alice', description: 'Replaced faulty compressor unit.', status: 'Done' },
+  { id: '2', date: new Date('2024-07-18T14:30:00Z').toISOString(), equipmentId: 'EQP-002', user: 'Bob', description: 'Calibrate pressure sensors.', status: 'Pending' },
+  { id: '3', date: new Date('2024-07-20T11:00:00Z').toISOString(), equipmentId: 'EQP-001', user: 'Alice', description: 'Check and tighten all hydraulic fittings.', status: 'Pending' },
+  { id: '4', date: new Date('2024-07-21T16:00:00Z').toISOString(), equipmentId: 'EQP-003', user: 'Charlie', description: 'Annual service and oil change.', status: 'Done' },
+  { id: '5', date: new Date('2024-07-22T08:45:00Z').toISOString(), equipmentId: 'EQP-001', user: 'Alice', description: 'Faulty compressor again, needs investigation.', status: 'Pending' },
 ];
 
 const LOCAL_STORAGE_KEY = 'maintenanceActions';
