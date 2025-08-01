@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { useState, useMemo, useEffect } from "react";
-import { PlusCircle, Filter, Wrench } from "lucide-react";
+import { PlusCircle, Filter, Wrench, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -19,9 +19,14 @@ import { summarizeActionHistory } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
+import { useAuth } from "@/lib/auth";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
   const { t } = useTranslation();
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+
   const [actions, setActions] = useState<MaintenanceAction[]>([]);
   const [filters, setFilters] = useState({ equipmentId: 'all', status: 'all' });
   const [isFormOpen, setFormOpen] = useState(false);
@@ -33,57 +38,56 @@ export default function Home() {
   const [summaryContent, setSummaryContent] = useState('');
   const [isSummaryLoading, setSummaryLoading] = useState(false);
 
-  // --- DATABASE: FETCHING RECORDS ---
-  // This `useEffect` hook runs when the component loads.
-  // It connects to the 'maintenanceActions' collection in Firestore
-  // and listens for real-time updates.
   useEffect(() => {
-    const actionsCollection = collection(db, 'maintenanceActions');
-    const q = query(actionsCollection, orderBy("date", "desc"));
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const actionsData = querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        const date = data.date;
-        let isoDate: string;
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
 
-        if (date instanceof Timestamp) {
-          isoDate = date.toDate().toISOString();
-        } else if (typeof date === 'string') {
-          isoDate = date;
-        } else {
-          isoDate = new Date().toISOString(); 
-        }
 
-        return {
-          id: doc.id,
-          ...data,
-          date: isoDate,
-        } as MaintenanceAction;
+  useEffect(() => {
+    if (user) {
+      const actionsCollection = collection(db, 'maintenanceActions');
+      const q = query(actionsCollection, orderBy("date", "desc"));
+      const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const actionsData = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          const date = data.date;
+          let isoDate: string;
+
+          if (date instanceof Timestamp) {
+            isoDate = date.toDate().toISOString();
+          } else if (typeof date === 'string') {
+            isoDate = date;
+          } else {
+            isoDate = new Date().toISOString(); 
+          }
+
+          return {
+            id: doc.id,
+            ...data,
+            date: isoDate,
+          } as MaintenanceAction;
+        });
+        setActions(actionsData);
       });
-      setActions(actionsData);
-    });
 
-    return () => unsubscribe();
-  }, []);
+      return () => unsubscribe();
+    }
+  }, [user]);
 
   const equipmentIds = useMemo(() => {
     const ids = Array.from(new Set(actions.map(a => a.equipmentId).filter(id => !!id)));
     return ["all", ...ids];
   }, [actions]);
 
-  // --- DATABASE: CREATING AND UPDATING RECORDS ---
-  // This function is called when you submit the form.
-  // If `editingAction` exists, it updates the existing document in Firestore.
-  // Otherwise, it adds a new document to the 'maintenanceActions' collection.
   const handleFormSubmit = async (data: Omit<MaintenanceAction, 'id' | 'date'>) => {
     try {
       if (editingAction) {
-        // Update existing action
         const actionDoc = doc(db, "maintenanceActions", editingAction.id);
         await updateDoc(actionDoc, { ...data });
         setHighlightedRowId(editingAction.id);
       } else {
-        // Add new action
         const newActionData = {
           ...data,
           date: new Date(),
@@ -98,8 +102,6 @@ export default function Home() {
     }
   };
 
-  // --- DATABASE: UPDATING A RECORD'S STATUS ---
-  // This function updates the 'status' field of a specific document.
   const handleSetStatus = async (id: string, status: 'Pending' | 'Done') => {
     try {
       const actionDoc = doc(db, "maintenanceActions", id);
@@ -118,8 +120,6 @@ export default function Home() {
     }
   };
 
-  // --- DATABASE: DELETING A RECORD ---
-  // This function deletes a document from the 'maintenanceActions' collection.
   const handleDelete = (id: string) => {
     setActionToDelete(id);
   };
@@ -174,6 +174,14 @@ export default function Home() {
       );
   }, [actions, filters]);
 
+  if (loading || !user) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen w-full bg-background">
       <main className="container mx-auto p-4 md:p-8">
@@ -183,6 +191,10 @@ export default function Home() {
             <h1 className="text-3xl font-bold font-headline text-foreground">{t('title')}</h1>
           </div>
           <div className="flex items-center gap-4">
+            <Button onClick={logout} variant="outline">
+              <LogOut className="mr-2" />
+              Logout
+            </Button>
             <Dialog open={isFormOpen} onOpenChange={(isOpen) => {
               if (!isOpen) closeForm();
               else setFormOpen(true);
