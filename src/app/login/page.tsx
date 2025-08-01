@@ -51,15 +51,17 @@ export default function LoginPage() {
         const userDoc = querySnapshot.docs[0];
         const userData = userDoc.data();
         
-        // NOTE: This is an insecure password check for demonstration.
-        // A real app must use a secure hashing comparison (e.g., with bcrypt).
         if (userData.password !== data.password) {
             throw new Error("Incorrect password. Please try again.");
         }
 
-        const isAdmin = userData.isAdmin === true;
+        const user = {
+            uid: userDoc.id,
+            email: userData.email,
+            isAdmin: userData.isAdmin === true,
+        };
 
-        sessionStorage.setItem('user', JSON.stringify({ uid: userDoc.id, email: userData.email, isAdmin: isAdmin }));
+        sessionStorage.setItem('user', JSON.stringify(user));
         router.push('/');
 
     } catch (error: any) {
