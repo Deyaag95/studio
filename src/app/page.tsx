@@ -31,6 +31,7 @@ type CreateUserFormValues = {
 type User = {
   uid: string;
   email: string;
+  isAdmin?: boolean;
 }
 
 export default function Home() {
@@ -255,20 +256,22 @@ export default function Home() {
               Logout
             </Button>
             
-            <Dialog open={isCreateUserFormOpen} onOpenChange={setCreateUserFormOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline">
-                  <UserPlus className="mr-2" />
-                  Create User
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Create New User</DialogTitle>
-                </DialogHeader>
-                <CreateUserForm onSubmit={handleCreateUser} />
-              </DialogContent>
-            </Dialog>
+            {user?.isAdmin && (
+              <Dialog open={isCreateUserFormOpen} onOpenChange={setCreateUserFormOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline">
+                    <UserPlus className="mr-2" />
+                    Create User
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle>Create New User</DialogTitle>
+                  </DialogHeader>
+                  <CreateUserForm onSubmit={handleCreateUser} />
+                </DialogContent>
+              </Dialog>
+            )}
 
             <Dialog open={isFormOpen} onOpenChange={(isOpen) => {
               if (!isOpen) closeForm();

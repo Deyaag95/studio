@@ -13,6 +13,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Wrench } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { auth } from '@/lib/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -37,6 +40,19 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
+      // 1. Attempt to sign in with Firebase Authentication (Admin check)
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+        const user = userCredential.user;
+        sessionStorage.setItem('user', JSON.stringify({ uid: user.uid, email: user.email, isAdmin: true }));
+        router.push('/');
+        return; // Exit after successful admin login
+      } catch (error) {
+        // Not an admin or wrong password, proceed to Firestore login check
+        console.log("Not a Firebase Auth user, trying Firestore.");
+      }
+
+      // 2. Attempt to sign in with Firestore (Standard user check)
       const response = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -50,15 +66,14 @@ export default function LoginPage() {
       }
 
       // Store user info in session storage to persist login state
-      sessionStorage.setItem('user', JSON.stringify(result.user));
-      
+      sessionStorage.setItem('user', JSON.stringify({ ...result.user, isAdmin: false }));
       router.push('/');
 
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: error.message,
+        description: 'Invalid credentials. Please check your email and password.',
       });
     } finally {
       setIsLoading(false);
@@ -73,7 +88,7 @@ export default function LoginPage() {
             <Wrench className="w-8 h-8 text-primary" />
             <CardTitle className="text-2xl">ActionLog</CardTitle>
           </div>
-          <CardDescription>Enter your credentials to access the admin dashboard.</CardDescription>
+          <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -85,7 +100,7 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="admin@example.com" {...field} />
+                      <Input type="email" placeholder="user@example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
