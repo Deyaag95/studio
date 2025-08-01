@@ -88,12 +88,19 @@ export default function Home() {
           
           let isoDate: string;
           const date = data.date;
+
           if (date instanceof Timestamp) {
             isoDate = date.toDate().toISOString();
           } else if (typeof date === 'string') {
-            isoDate = new Date(date).toISOString();
+            const parsedDate = new Date(date);
+            // Check if the parsed date is valid
+            if (!isNaN(parsedDate.getTime())) {
+              isoDate = parsedDate.toISOString();
+            } else {
+              isoDate = new Date().toISOString(); // Fallback for invalid string
+            }
           } else {
-            isoDate = new Date().toISOString(); 
+            isoDate = new Date().toISOString(); // Fallback for other types
           }
 
           const action: MaintenanceAction = {
@@ -397,3 +404,4 @@ export default function Home() {
     
 
     
+
