@@ -14,11 +14,12 @@ import { collection, addDoc } from 'firebase/firestore';
 const CreateUserSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+  isAdmin: z.boolean(),
 });
 
 export async function createUser(data: unknown) {
     try {
-        const { email, password } = CreateUserSchema.parse(data);
+        const { email, password, isAdmin } = CreateUserSchema.parse(data);
 
         // This function is for admins creating standard users in Firestore.
         // In a real-world scenario, you would hash the password here before storing it.
@@ -26,7 +27,7 @@ export async function createUser(data: unknown) {
         const newUserRef = await addDoc(collection(db, "users"), {
             email: email,
             password: password, // Note: Storing plain text passwords is not secure.
-            isAdmin: false,
+            isAdmin: isAdmin,
             createdAt: new Date(),
         });
 
