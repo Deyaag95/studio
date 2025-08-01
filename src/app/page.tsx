@@ -24,6 +24,12 @@ import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
+type CreateUserFormValues = {
+  email: string;
+  password?: string;
+};
+
+
 export default function Home() {
   const { t } = useTranslation();
   const { user, loading, logout } = useAuth();
@@ -107,14 +113,14 @@ export default function Home() {
     }
   };
   
-  const handleCreateUser = async (data: { email: string, password?: string }) => {
+  const handleCreateUser = async (data: CreateUserFormValues) => {
     try {
       const response = await fetch('/api/create-user', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email: data.email, password: data.password }),
+        body: JSON.stringify(data),
       });
 
       const result = await response.json();
