@@ -18,7 +18,6 @@ if (!admin.apps.length) {
   }
 }
 
-
 const db = admin.firestore();
 
 const CreateUserSchema = z.object({
