@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { useState, useMemo, useEffect } from "react";
-import { PlusCircle, Filter, Wrench, LogOut } from "lucide-react";
+import { PlusCircle, Filter, Wrench, LogOut, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -14,22 +14,26 @@ import MaintenanceTable from "@/components/maintenance-table";
 import MaintenanceForm from "@/components/maintenance-form";
 import SummaryDialog from "@/components/summary-dialog";
 import MaintenanceChart from "@/components/maintenance-chart";
+import CreateUserForm from "@/components/create-user-form";
 import type { MaintenanceAction } from "@/lib/types";
-import { summarizeActionHistory } from "@/app/actions";
+import { summarizeActionHistory, createNewUser } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
 import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const { t } = useTranslation();
   const { user, loading, logout } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   const [actions, setActions] = useState<MaintenanceAction[]>([]);
   const [filters, setFilters] = useState({ equipmentId: 'all', status: 'all' });
   const [isFormOpen, setFormOpen] = useState(false);
+  const [isCreateUserFormOpen, setCreateUserFormOpen] = useState(false);
   const [editingAction, setEditingAction] = useState<MaintenanceAction | null>(null);
   const [actionToDelete, setActionToDelete] = useState<string | null>(null);
   const [highlightedRowId, setHighlightedRowId] = useState<string | null>(null);
@@ -99,6 +103,29 @@ export default function Home() {
       console.error("Error adding/updating document: ", e);
     } finally {
       closeForm();
+    }
+  };
+  
+  const handleCreateUser = async (data: { email: string, password_raw: string }) => {
+    try {
+      const result = await createNewUser(data);
+      if (result.success) {
+        toast({
+          title: "User Created",
+          description: `Successfully created user: ${result.email}`,
+        });
+      } else {
+        throw new Error(result.error || "An unknown error occurred.");
+      }
+    } catch (error: any) {
+      console.error("Failed to create user:", error);
+      toast({
+        variant: "destructive",
+        title: "User Creation Failed",
+        description: error.message,
+      });
+    } finally {
+      setCreateUserFormOpen(false);
     }
   };
 
@@ -195,6 +222,22 @@ export default function Home() {
               <LogOut className="mr-2" />
               Logout
             </Button>
+            
+            <Dialog open={isCreateUserFormOpen} onOpenChange={setCreateUserFormOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline">
+                  <UserPlus className="mr-2" />
+                  Create User
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Create New User</DialogTitle>
+                </DialogHeader>
+                <CreateUserForm onSubmit={handleCreateUser} />
+              </DialogContent>
+            </Dialog>
+
             <Dialog open={isFormOpen} onOpenChange={(isOpen) => {
               if (!isOpen) closeForm();
               else setFormOpen(true);
