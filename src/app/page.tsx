@@ -95,7 +95,7 @@ export default function Home() {
     try {
       if (editingAction) {
         const actionDoc = doc(db, "maintenanceActions", editingAction.id);
-        await updateDoc(actionDoc, { ...data });
+        await updateDoc(actionDoc, { ...data, user: editingAction.user });
         setHighlightedRowId(editingAction.id);
       } else {
         const newActionData = {
