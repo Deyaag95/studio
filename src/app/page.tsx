@@ -83,29 +83,30 @@ export default function Home() {
       const actionsCollection = collection(db, 'maintenanceActions');
       const q = query(actionsCollection, orderBy("date", "desc"));
       const unsubscribe = onSnapshot(q, (querySnapshot) => {
-        const actionsData = querySnapshot.docs.map(doc => {
+        const actionsData: MaintenanceAction[] = querySnapshot.docs.map(doc => {
           const data = doc.data();
-          const date = data.date;
+          
           let isoDate: string;
-
+          const date = data.date;
           if (date instanceof Timestamp) {
             isoDate = date.toDate().toISOString();
           } else if (typeof date === 'string') {
-            isoDate = date;
+            isoDate = new Date(date).toISOString();
           } else {
             isoDate = new Date().toISOString(); 
           }
 
-          return {
+          const action: MaintenanceAction = {
             id: doc.id,
             date: isoDate,
-            equipmentId: data.equipmentId,
-            user: data.user,
-            description: data.description,
-            status: data.status,
+            equipmentId: data.equipmentId || '',
+            user: data.user || '',
+            description: data.description || '',
+            status: data.status === 'Done' ? 'Done' : 'Pending',
           };
+          return action;
         });
-        setActions(actionsData as MaintenanceAction[]);
+        setActions(actionsData);
       });
 
       return () => unsubscribe();
