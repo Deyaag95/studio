@@ -1,11 +1,14 @@
+
 import { NextResponse } from 'next/server';
 import * as admin from 'firebase-admin';
 import { z } from 'zod';
+import { randomBytes, scrypt as _scrypt } from 'crypto';
+import { promisify } from 'util';
+
+const scrypt = promisify(_scrypt);
 
 // Initialize Firebase Admin SDK
 if (!admin.apps.length) {
-  // When running in a Google Cloud environment, the SDK will automatically
-  // detect the service account credentials.
   admin.initializeApp();
 }
 
@@ -21,31 +24,33 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { email, password } = CreateUserSchema.parse(body);
 
-    const userRecord = await admin.auth().createUser({
-      email,
-      password,
-    });
+    // Check if user already exists
+    const usersRef = db.collection('users');
+    const snapshot = await usersRef.where('email', '==', email).get();
+    if (!snapshot.empty) {
+      return NextResponse.json({ error: 'The email address is already in use by another account.' }, { status: 409 });
+    }
+
+    // Hash the password
+    const salt = randomBytes(16).toString('hex');
+    const hashedPassword = (await scrypt(password, salt, 64)) as Buffer;
+    const combinedHash = salt + '.' + hashedPassword.toString('hex');
 
     // Create user document in Firestore
-    await db.collection('users').doc(userRecord.uid).set({
-      uid: userRecord.uid,
-      email: userRecord.email,
+    const userRef = await db.collection('users').add({
+      email: email,
+      password: combinedHash,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-
     return NextResponse.json({
-      uid: userRecord.uid,
-      email: userRecord.email,
+      uid: userRef.id,
+      email: email,
     }, { status: 201 });
 
   } catch (error: any) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.errors }, { status: 400 });
-    }
-    // Handle Firebase-specific errors
-    if (error.code === 'auth/email-already-exists') {
-      return NextResponse.json({ error: 'The email address is already in use by another account.' }, { status: 409 });
     }
     
     console.error('Error creating user:', error);

@@ -20,7 +20,6 @@ import { summarizeActionHistory } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
-import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
@@ -29,12 +28,18 @@ type CreateUserFormValues = {
   password?: string;
 };
 
+type User = {
+  uid: string;
+  email: string;
+}
 
 export default function Home() {
   const { t } = useTranslation();
-  const { user, loading, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const [actions, setActions] = useState<MaintenanceAction[]>([]);
   const [filters, setFilters] = useState({ equipmentId: 'all', status: 'all' });
@@ -49,10 +54,19 @@ export default function Home() {
   const [isSummaryLoading, setSummaryLoading] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) {
+    const userJson = sessionStorage.getItem('user');
+    if (userJson) {
+      setUser(JSON.parse(userJson));
+    } else {
       router.push('/login');
     }
-  }, [user, loading, router]);
+    setLoading(false);
+  }, [router]);
+
+  const logout = () => {
+    sessionStorage.removeItem('user');
+    router.push('/login');
+  };
 
 
   useEffect(() => {
