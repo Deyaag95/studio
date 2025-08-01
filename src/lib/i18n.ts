@@ -1,49 +1,24 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { Languages } from 'lucide-react';
-import ar from '@/locales/ar.json';
+import React, { createContext, useContext, useMemo } from 'react';
 import en from '@/locales/en.json';
 
-type Language = 'en' | 'ar';
 type Translations = typeof en;
 
 interface LanguageContextType {
-  language: Language;
-  setLanguage: (language: Language) => void;
   t: (key: keyof Translations) => string;
 }
 
-const translations: Record<Language, Translations> = { en, ar };
-
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const translations: Translations = en;
+
+const t = (key: keyof Translations): string => {
+  return translations[key] || String(key);
+};
+
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const [language, setLanguage] = useState<Language>('en');
-
-  useEffect(() => {
-    const storedLang = localStorage.getItem('language') as Language;
-    if (storedLang && ['en', 'ar'].includes(storedLang)) {
-      setLanguage(storedLang);
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-    localStorage.setItem('language', language);
-  }, [language]);
-
-  const t = useCallback((key: keyof Translations): string => {
-    return translations[language]?.[key] || String(key);
-  }, [language]);
-
-  const contextValue = useMemo(() => ({
-    language,
-    setLanguage,
-    t,
-  }), [language, setLanguage, t]);
+  const contextValue = useMemo(() => ({ t }), []);
 
   return (
     <LanguageContext.Provider value={contextValue}>
@@ -58,19 +33,4 @@ export const useTranslation = () => {
     throw new Error('useTranslation must be used within a LanguageProvider');
   }
   return context;
-};
-
-export const LanguageSwitcher = () => {
-    const { language, setLanguage } = useTranslation();
-
-    const toggleLanguage = () => {
-        const newLang = language === 'en' ? 'ar' : 'en';
-        setLanguage(newLang);
-    };
-
-    return (
-        <Button variant="ghost" size="icon" onClick={toggleLanguage} aria-label="Switch language">
-            <Languages className="h-5 w-5" />
-        </Button>
-    );
 };

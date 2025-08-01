@@ -14,7 +14,7 @@ import MaintenanceForm from "@/components/maintenance-form";
 import SummaryDialog from "@/components/summary-dialog";
 import type { MaintenanceAction } from "@/lib/types";
 import { summarizeActionHistory } from "@/app/actions";
-import { useTranslation, LanguageSwitcher } from "@/lib/i18n";
+import { useTranslation } from "@/lib/i18n";
 
 const initialActions: MaintenanceAction[] = [
   { id: '1', date: new Date('2024-07-15T09:00:00Z').toISOString(), equipmentId: 'EQP-001', description: 'Replaced faulty compressor unit.', status: 'Done' },
@@ -90,7 +90,6 @@ export default function Home() {
             <h1 className="text-3xl font-bold font-headline text-foreground">{t('title')}</h1>
           </div>
           <div className="flex items-center gap-4">
-            <LanguageSwitcher />
             <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
               <DialogTrigger asChild>
                 <Button>
