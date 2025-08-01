@@ -13,9 +13,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Wrench } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { loginUser } from '@/app/actions';
+import { doc, getDoc } from 'firebase/firestore';
 
 
 const loginSchema = z.object({
@@ -41,41 +41,37 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
-      // 1. Attempt to sign in with Firebase Authentication (Admin check)
-      try {
-        const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-        const user = userCredential.user;
-        sessionStorage.setItem('user', JSON.stringify({ uid: user.uid, email: user.email, isAdmin: true }));
-        router.push('/');
-        return; // Exit after successful admin login
-      } catch (error: any) {
-        // Not an admin or wrong password for admin, proceed to Firestore login check
-        if (error.code !== 'auth/invalid-credential' && error.code !== 'auth/user-not-found') {
-            // If it's another Firebase error, show it and stop
-            console.error("Firebase Auth Error:", error);
-            toast({
-                variant: 'destructive',
-                title: 'Login Error',
-                description: 'An unexpected error occurred during admin sign-in.',
-            });
-            setIsLoading(false);
-            return;
-        }
-        console.log("Not a Firebase Auth user or wrong admin password, trying Firestore.");
-      }
+      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
 
-      // 2. Attempt to sign in with Firestore (Standard user check)
-      const result = await loginUser(data);
-      
-      // Store user info in session storage to persist login state
-      sessionStorage.setItem('user', JSON.stringify({ ...result, isAdmin: false }));
+      // Check for admin role in Firestore
+      const userDocRef = doc(db, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+      const isAdmin = userDoc.exists() && userDoc.data().isAdmin === true;
+
+      sessionStorage.setItem('user', JSON.stringify({ uid: user.uid, email: user.email, isAdmin }));
       router.push('/');
 
     } catch (error: any) {
+      console.error("Firebase Auth Error:", error);
+      let errorMessage = 'An unknown error occurred.';
+      switch(error.code) {
+        case 'auth/invalid-credential':
+          errorMessage = 'Invalid email or password. Please try again.';
+          break;
+        case 'auth/user-not-found':
+          errorMessage = 'No account found with this email address.';
+          break;
+        case 'auth/wrong-password':
+          errorMessage = 'Incorrect password. Please try again.';
+          break;
+        default:
+          errorMessage = 'Failed to sign in. Please try again later.';
+      }
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: error.message || 'An unknown error occurred.',
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);

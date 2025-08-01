@@ -18,7 +18,7 @@ import CreateUserForm from "@/components/create-user-form";
 import type { MaintenanceAction } from "@/lib/types";
 import { summarizeActionHistory, createUser } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
-import { db } from "@/lib/firebase";
+import { db, auth } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -69,6 +69,7 @@ export default function Home() {
   }, [router]);
 
   const logout = () => {
+    auth.signOut();
     sessionStorage.removeItem('user');
     setUser(null);
     router.push('/login');
