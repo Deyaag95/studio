@@ -47,7 +47,7 @@ export default function LoginPage() {
       // Check for admin role in Firestore
       const userDocRef = doc(db, 'users', user.uid);
       const userDoc = await getDoc(userDocRef);
-      const isAdmin = userDoc.exists() && userDoc.data().isAdmin === true;
+      const isAdmin = userDoc.exists() && userDoc.data()?.isAdmin === true;
 
       sessionStorage.setItem('user', JSON.stringify({ uid: user.uid, email: user.email, isAdmin }));
       router.push('/');
