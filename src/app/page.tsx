@@ -107,14 +107,14 @@ export default function Home() {
     }
   };
   
-  const handleCreateUser = async (data: { email: string, password_raw: string }) => {
+  const handleCreateUser = async (data: { email: string, password?: string }) => {
     try {
       const response = await fetch('/api/create-user', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email: data.email, password: data.password_raw }),
+        body: JSON.stringify({ email: data.email, password: data.password }),
       });
 
       const result = await response.json();

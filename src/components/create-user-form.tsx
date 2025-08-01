@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
-  password_raw: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
 });
 
 type CreateUserFormValues = z.infer<typeof formSchema>;
@@ -24,7 +24,7 @@ export default function CreateUserForm({ onSubmit }: CreateUserFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
-      password_raw: "",
+      password: "",
     },
   });
 
@@ -46,7 +46,7 @@ export default function CreateUserForm({ onSubmit }: CreateUserFormProps) {
         />
         <FormField
           control={form.control}
-          name="password_raw"
+          name="password"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Password</FormLabel>
