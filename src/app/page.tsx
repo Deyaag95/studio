@@ -97,8 +97,8 @@ export default function Home() {
           }
 
           return {
-            id: doc.id,
             ...data,
+            id: doc.id,
             date: isoDate,
           } as MaintenanceAction;
         });
