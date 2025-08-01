@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const formSchema = z.object({
+  username: z.string().optional(),
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   isAdmin: z.boolean(),
@@ -25,6 +26,7 @@ export default function CreateUserForm({ onSubmit }: CreateUserFormProps) {
   const form = useForm<CreateUserFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      username: "",
       email: "",
       password: "",
       isAdmin: false,
@@ -34,6 +36,19 @@ export default function CreateUserForm({ onSubmit }: CreateUserFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+        <FormField
+          control={form.control}
+          name="username"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Username (Optional)</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., john.doe" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name="email"

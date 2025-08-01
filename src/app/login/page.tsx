@@ -58,6 +58,7 @@ export default function LoginPage() {
         const user = {
             uid: userDoc.id,
             email: userData.email,
+            username: userData.username,
             isAdmin: userData.isAdmin === true,
         };
 

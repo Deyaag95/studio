@@ -25,6 +25,7 @@ import { useToast } from "@/hooks/use-toast";
 import * as z from "zod";
 
 const createUserSchema = z.object({
+  username: z.string().optional(),
   email: z.string().email(),
   password: z.string().min(6),
   isAdmin: z.boolean(),
@@ -36,6 +37,7 @@ type CreateUserFormValues = z.infer<typeof createUserSchema>;
 type User = {
   uid: string;
   email: string;
+  username?: string;
   isAdmin?: boolean;
 }
 
@@ -224,6 +226,15 @@ export default function Home() {
       );
   }, [actions, filters]);
 
+  const welcomeMessage = useMemo(() => {
+    if (!user) return '';
+    if (user.username) {
+      return `Welcome, ${user.username}`;
+    }
+    const role = user.isAdmin ? 'Admin' : 'User';
+    return `Welcome, ${user.email} (${role})`;
+  }, [user]);
+
   if (loading || !user) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -242,7 +253,7 @@ export default function Home() {
             <Wrench className="w-8 h-8 text-primary" />
             <div className="flex flex-col">
               <h1 className="text-3xl font-bold font-headline text-foreground">{t('title')}</h1>
-              <p className="text-sm text-muted-foreground">Welcome, {user?.email}</p>
+              <p className="text-sm text-muted-foreground">{welcomeMessage}</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
