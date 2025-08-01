@@ -2,14 +2,20 @@
 import { NextResponse } from 'next/server';
 import * as admin from 'firebase-admin';
 import { z } from 'zod';
-import { randomBytes, scrypt as _scrypt } from 'crypto';
+import { scrypt as _scrypt } from 'crypto';
 import { promisify } from 'util';
 
 const scrypt = promisify(_scrypt);
 
 // Initialize Firebase Admin SDK
 if (!admin.apps.length) {
-  admin.initializeApp();
+    try {
+        admin.initializeApp({
+            credential: admin.credential.applicationDefault(),
+        });
+    } catch (error) {
+        console.error('Firebase admin initialization error', error);
+    }
 }
 
 const db = admin.firestore();

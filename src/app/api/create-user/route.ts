@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { email, password } = CreateUserSchema.parse(body);
 
-    // Check if user already exists
+    // Check if user already exists in Firestore
     const usersRef = db.collection('users');
     const snapshot = await usersRef.where('email', '==', email).get();
     if (!snapshot.empty) {

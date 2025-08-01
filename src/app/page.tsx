@@ -22,14 +22,14 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-
-type CreateUserFormValues = z.infer<typeof createUserSchema>;
-import { z } from "zod";
+import * as z from "zod";
 
 const createUserSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
 });
+
+type CreateUserFormValues = z.infer<typeof createUserSchema>;
 
 
 type User = {
@@ -70,6 +70,7 @@ export default function Home() {
 
   const logout = () => {
     sessionStorage.removeItem('user');
+    setUser(null);
     router.push('/login');
   };
 
@@ -152,6 +153,7 @@ export default function Home() {
         title: "User Created",
         description: `Successfully created user: ${result.email}`,
       });
+      setCreateUserFormOpen(false);
     } catch (error: any) {
       console.error("Failed to create user:", error);
       toast({
@@ -159,8 +161,6 @@ export default function Home() {
         title: "User Creation Failed",
         description: error.message,
       });
-    } finally {
-      setCreateUserFormOpen(false);
     }
   };
 
@@ -387,5 +387,3 @@ export default function Home() {
       </AlertDialog>
     </div>
   );
-
-    

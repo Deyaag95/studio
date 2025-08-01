@@ -47,9 +47,20 @@ export default function LoginPage() {
         sessionStorage.setItem('user', JSON.stringify({ uid: user.uid, email: user.email, isAdmin: true }));
         router.push('/');
         return; // Exit after successful admin login
-      } catch (error) {
-        // Not an admin or wrong password, proceed to Firestore login check
-        console.log("Not a Firebase Auth user, trying Firestore.");
+      } catch (error: any) {
+        // Not an admin or wrong password for admin, proceed to Firestore login check
+        if (error.code !== 'auth/invalid-credential' && error.code !== 'auth/user-not-found') {
+            // If it's another Firebase error, show it and stop
+            console.error("Firebase Auth Error:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Login Error',
+                description: 'An unexpected error occurred during admin sign-in.',
+            });
+            setIsLoading(false);
+            return;
+        }
+        console.log("Not a Firebase Auth user or wrong admin password, trying Firestore.");
       }
 
       // 2. Attempt to sign in with Firestore (Standard user check)
@@ -62,7 +73,8 @@ export default function LoginPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'Login failed');
+        // Use a generic error to avoid telling attackers if an email exists
+        throw new Error('Invalid credentials. Please check your email and password.');
       }
 
       // Store user info in session storage to persist login state
@@ -73,7 +85,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Invalid credentials. Please check your email and password.',
+        description: error.message || 'An unknown error occurred.',
       });
     } finally {
       setIsLoading(false);
