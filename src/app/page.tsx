@@ -103,9 +103,9 @@ export default function Home() {
             user: data.user,
             description: data.description,
             status: data.status,
-          } as MaintenanceAction;
+          };
         });
-        setActions(actionsData);
+        setActions(actionsData as MaintenanceAction[]);
       });
 
       return () => unsubscribe();
@@ -392,5 +392,7 @@ export default function Home() {
       </AlertDialog>
     </div>
   );
+
+    
 
     
