@@ -18,7 +18,7 @@ import type { MaintenanceAction } from "@/lib/types";
 import { summarizeActionHistory } from "@/app/actions";
 import { useTranslation } from "@/lib/i18n.tsx";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, Timestamp } from "firebase/firestore";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -41,11 +41,25 @@ export default function Home() {
     const actionsCollection = collection(db, 'maintenanceActions');
     const q = query(actionsCollection, orderBy("date", "desc"));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const actionsData = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        date: doc.data().date,
-      } as MaintenanceAction));
+      const actionsData = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        const date = data.date;
+        let isoDate: string;
+
+        if (date instanceof Timestamp) {
+          isoDate = date.toDate().toISOString();
+        } else if (typeof date === 'string') {
+          isoDate = date;
+        } else {
+          isoDate = new Date().toISOString(); 
+        }
+
+        return {
+          id: doc.id,
+          ...data,
+          date: isoDate,
+        } as MaintenanceAction;
+      });
       setActions(actionsData);
     });
 
@@ -72,7 +86,7 @@ export default function Home() {
         // Add new action
         const newActionData = {
           ...data,
-          date: new Date().toISOString(),
+          date: new Date(),
         };
         const docRef = await addDoc(collection(db, "maintenanceActions"), newActionData);
         setHighlightedRowId(docRef.id);
