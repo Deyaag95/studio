@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Languages } from 'lucide-react';
 import ar from '@/locales/ar.json';
@@ -40,14 +40,18 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   }, [language, isMounted]);
 
   const t = useCallback((key: keyof Translations): string => {
-    return translations[language][key] || String(key);
+    return translations[language]?.[key] || String(key);
   }, [language]);
+  
+  const contextValue = useMemo(() => ({
+    language,
+    setLanguage,
+    t,
+  }), [language, t]);
 
   if (!isMounted) {
     return null; 
   }
-
-  const contextValue = { language, setLanguage, t };
 
   return (
     <LanguageContext.Provider value={contextValue}>
