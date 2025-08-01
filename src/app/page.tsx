@@ -32,6 +32,10 @@ export default function Home() {
   const [summaryContent, setSummaryContent] = useState('');
   const [isSummaryLoading, setSummaryLoading] = useState(false);
 
+  // --- DATABASE: FETCHING RECORDS ---
+  // This `useEffect` hook runs when the component loads.
+  // It connects to the 'maintenanceActions' collection in Firestore
+  // and listens for real-time updates.
   useEffect(() => {
     const actionsCollection = collection(db, 'maintenanceActions');
     const q = query(actionsCollection, orderBy("date", "desc"));
@@ -49,6 +53,10 @@ export default function Home() {
 
   const equipmentIds = useMemo(() => ["all", ...Array.from(new Set(actions.map(a => a.equipmentId)))], [actions]);
 
+  // --- DATABASE: CREATING AND UPDATING RECORDS ---
+  // This function is called when you submit the form.
+  // If `editingAction` exists, it updates the existing document in Firestore.
+  // Otherwise, it adds a new document to the 'maintenanceActions' collection.
   const handleFormSubmit = async (data: Omit<MaintenanceAction, 'id' | 'date'>) => {
     try {
       if (editingAction) {
@@ -72,6 +80,8 @@ export default function Home() {
     }
   };
 
+  // --- DATABASE: UPDATING A RECORD'S STATUS ---
+  // This function updates the 'status' field of a specific document.
   const handleSetStatus = async (id: string, status: 'Pending' | 'Done') => {
     try {
       const actionDoc = doc(db, "maintenanceActions", id);
@@ -90,6 +100,8 @@ export default function Home() {
     }
   };
 
+  // --- DATABASE: DELETING A RECORD ---
+  // This function deletes a document from the 'maintenanceActions' collection.
   const handleDelete = (id: string) => {
     setActionToDelete(id);
   };
