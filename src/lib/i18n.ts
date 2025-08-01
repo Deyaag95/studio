@@ -42,7 +42,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   }, [language, isMounted]);
 
   const t = useCallback((key: keyof Translations): string => {
-    if (!isMounted) return ''; // Or return key as a fallback
+    if (!isMounted) return '';
     const langTranslations = translations[language] || translations.en;
     return langTranslations[key] || translations.en[key] || String(key);
   }, [language, isMounted]);
