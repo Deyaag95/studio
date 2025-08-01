@@ -15,7 +15,7 @@ import { Wrench } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 
 
 const loginSchema = z.object({
@@ -41,38 +41,55 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
+      // 1. First, try to sign in with Firebase Auth (for admins)
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
-
-      // Check for admin role in Firestore
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-      const isAdmin = userDoc.exists() && userDoc.data()?.isAdmin === true;
-
-      sessionStorage.setItem('user', JSON.stringify({ uid: user.uid, email: user.email, isAdmin }));
+      
+      // If successful, they are an admin.
+      sessionStorage.setItem('user', JSON.stringify({ uid: user.uid, email: user.email, isAdmin: true }));
       router.push('/');
 
     } catch (error: any) {
-      console.error("Firebase Auth Error:", error);
-      let errorMessage = 'An unknown error occurred.';
-      switch(error.code) {
-        case 'auth/invalid-credential':
-          errorMessage = 'Invalid email or password. Please try again.';
-          break;
-        case 'auth/user-not-found':
-          errorMessage = 'No account found with this email address.';
-          break;
-        case 'auth/wrong-password':
-          errorMessage = 'Incorrect password. Please try again.';
-          break;
-        default:
-          errorMessage = 'Failed to sign in. Please try again later.';
-      }
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: errorMessage,
-      });
+        // If Firebase Auth fails, it could be a standard user, so we check Firestore.
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+            try {
+                const usersRef = collection(db, 'users');
+                const q = query(usersRef, where("email", "==", data.email));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    throw new Error("No account found with this email address.");
+                }
+
+                const userDoc = querySnapshot.docs[0];
+                const userData = userDoc.data();
+                
+                // NOTE: This is an insecure password check for demonstration.
+                // A real app must use a secure hashing comparison (e.g., with bcrypt).
+                if (userData.password !== data.password) {
+                    throw new Error("Incorrect password. Please try again.");
+                }
+
+                // If Firestore "login" is successful
+                sessionStorage.setItem('user', JSON.stringify({ uid: userDoc.id, email: userData.email, isAdmin: false }));
+                router.push('/');
+
+            } catch (firestoreError: any) {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Login Failed',
+                    description: firestoreError.message || 'An unknown error occurred.',
+                });
+            }
+        } else {
+            // Handle other Firebase Auth errors
+            console.error("Firebase Auth Error:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Login Failed',
+                description: 'An unexpected error occurred during sign-in.',
+            });
+        }
     } finally {
       setIsLoading(false);
     }

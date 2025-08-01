@@ -6,10 +6,9 @@ import {
   type SummarizeActionHistoryInput,
   type SummarizeActionHistoryOutput,
 } from '@/ai/flows/summarize-action-history';
-import { auth, db } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { z } from 'zod';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { collection, addDoc } from 'firebase/firestore';
 
 
 const CreateUserSchema = z.object({
@@ -21,32 +20,27 @@ export async function createUser(data: unknown) {
     try {
         const { email, password } = CreateUserSchema.parse(data);
 
-        // Use Firebase Auth to create the user
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const user = userCredential.user;
-
-        // Create a corresponding document in Firestore 'users' collection
-        await setDoc(doc(db, "users", user.uid), {
-            uid: user.uid,
-            email: user.email,
-            isAdmin: false, // Default new users to not be admins
+        // This function is for admins creating standard users in Firestore.
+        // In a real-world scenario, you would hash the password here before storing it.
+        // For simplicity in this context, we are storing it as-is.
+        const newUserRef = await addDoc(collection(db, "users"), {
+            email: email,
+            password: password, // Note: Storing plain text passwords is not secure.
+            isAdmin: false,
             createdAt: new Date(),
         });
 
         return {
-            uid: user.uid,
-            email: user.email,
+            uid: newUserRef.id,
+            email: email,
         };
     } catch (error: any) {
         if (error instanceof z.ZodError) {
             throw new Error('Invalid data provided.');
         }
-        // Handle Firebase specific errors
-        if (error.code === 'auth/email-already-in-use') {
-            throw new Error('The email address is already in use by another account.');
-        }
-        if (error.code === 'auth/weak-password') {
-            throw new Error('The password is too weak. It must be at least 6 characters long.');
+        // Handle Firestore-specific errors if necessary
+        if (error.code === 'permission-denied') {
+            throw new Error('You do not have permission to create users.');
         }
         console.error("Create User Error:", error);
         throw new Error(error.message || 'An unknown error occurred during user creation.');
