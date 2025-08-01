@@ -71,7 +71,7 @@ export default function LoginPage() {
                 }
 
                 // If Firestore "login" is successful
-                sessionStorage.setItem('user', JSON.stringify({ uid: userDoc.id, email: userData.email, isAdmin: false }));
+                sessionStorage.setItem('user', JSON.stringify({ uid: userDoc.id, email: userData.email, isAdmin: userData.isAdmin || false }));
                 router.push('/');
 
             } catch (firestoreError: any) {
