@@ -23,6 +23,9 @@ import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, order
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import * as z from "zod";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+
 
 const createUserSchema = z.object({
   email: z.string().email(),
