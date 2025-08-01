@@ -97,9 +97,12 @@ export default function Home() {
           }
 
           return {
-            ...data,
             id: doc.id,
             date: isoDate,
+            equipmentId: data.equipmentId,
+            user: data.user,
+            description: data.description,
+            status: data.status,
           } as MaintenanceAction;
         });
         setActions(actionsData);
@@ -389,3 +392,5 @@ export default function Home() {
       </AlertDialog>
     </div>
   );
+
+    
