@@ -43,22 +43,19 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   }, [language, isMounted]);
 
   const t = (key: keyof Translations): string => {
-    if (!isMounted) return ''; // or a loading state
+    if (!isMounted) return '';
     return translations[language][key] || translations.en[key];
   };
 
-  const contextValue = useMemo(() => {
-    return {
-        language,
-        setLanguage,
-        translations: translations[language],
-        t
-    };
-  }, [language, isMounted, t]);
-
+  const contextValue = useMemo(() => ({
+    language,
+    setLanguage,
+    translations: translations[language],
+    t,
+  }), [language, t]);
 
   if (!isMounted) {
-    return null; // Or a loading spinner
+    return null; 
   }
 
   return (
