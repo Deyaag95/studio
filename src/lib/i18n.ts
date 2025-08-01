@@ -16,6 +16,7 @@ interface LanguageContextType {
 }
 
 const translations: Record<Language, Translations> = { en, ar };
+
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
@@ -42,7 +43,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     language,
     setLanguage,
     t,
-  }), [language, t]);
+  }), [language, setLanguage, t]);
 
   return (
     <LanguageContext.Provider value={contextValue}>
