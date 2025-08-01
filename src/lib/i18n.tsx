@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext } from 'react';
 import en from '@/locales/en.json';
 
 type Translations = typeof en;
@@ -17,9 +17,9 @@ const t = (key: keyof Translations): string => {
   return translations[key] || String(key);
 };
 
-export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const contextValue = useMemo(() => ({ t }), []);
+const contextValue = { t };
 
+export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <LanguageContext.Provider value={contextValue}>
       {children}
