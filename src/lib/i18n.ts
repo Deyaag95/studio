@@ -46,7 +46,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     const langTranslations = translations[language] || translations.en;
     return langTranslations[key] || translations.en[key] || String(key);
   }, [language, isMounted]);
-  
+
   const contextValue = useMemo(() => ({
     language,
     setLanguage,
@@ -54,7 +54,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   }), [language, t]);
 
   if (!isMounted) {
-    return null; 
+    return null;
   }
 
   return (
