@@ -111,7 +111,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="bg-muted py-6">
         <div className="container mx-auto text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} ActionLog. All Rights Reserved.</p>
+          <p>&copy; {new Date().getFullYear()} ActionLog.Deyaag95. All Rights Reserved.</p>
         </div>
       </footer>
     </div>
