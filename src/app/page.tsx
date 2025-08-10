@@ -83,9 +83,9 @@ export default function LandingPage() {
           <h3 className="text-3xl font-bold text-center mb-8">Use Cases</h3>
           <div className="grid md:grid-cols-2 gap-8">
             <div>
-              <h4 className="text-xl font-semibold mb-4">Use Case 1</h4>
+              <h4 className="text-xl font-semibold mb-4">Factory Maintenance</h4>
               <Image 
-                src="https://placehold.co/600x400.png"
+                src="https://f.top4top.io/p_35098bpm71.png"
                 alt="Description for use case 1"
                 width={600}
                 height={400}
@@ -94,9 +94,9 @@ export default function LandingPage() {
               />
             </div>
             <div>
-              <h4 className="text-xl font-semibold mb-4">Use Case 2</h4>
+              <h4 className="text-xl font-semibold mb-4">Fleet Management</h4>
               <Image 
-                src="https://placehold.co/600x400.png"
+                src="https://g.top4top.io/p_3509wd2a42.png"
                 alt="Description for use case 2"
                 width={600}
                 height={400}
