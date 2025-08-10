@@ -85,21 +85,23 @@ export default function LandingPage() {
             <div>
               <h4 className="text-xl font-semibold mb-4">Use Case 1</h4>
               <Image 
-                src="/usecase_images/usecase1.png" // Path to your image
+                src="https://placehold.co/600x400.png"
                 alt="Description for use case 1"
                 width={600}
                 height={400}
                 className="rounded-lg border shadow-lg"
+                data-ai-hint="factory maintenance"
               />
             </div>
             <div>
               <h4 className="text-xl font-semibold mb-4">Use Case 2</h4>
               <Image 
-                src="/usecase_images/usecase2.png" // Path to your image
+                src="https://placehold.co/600x400.png"
                 alt="Description for use case 2"
                 width={600}
                 height={400}
                 className="rounded-lg border shadow-lg"
+                data-ai-hint="fleet management"
               />
             </div>
           </div>
