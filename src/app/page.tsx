@@ -80,17 +80,29 @@ export default function LandingPage() {
 
         {/* Image Showcase */}
         <section className="container mx-auto py-20 px-4 text-center">
-           <h3 className="text-3xl font-bold text-center mb-8">Modern & Intuitive Interface</h3>
-           <div className="bg-card p-4 rounded-lg border shadow-lg">
-             <Image 
-                src="https://placehold.co/1200x600.png" 
-                alt="ActionLog App Screenshot"
-                width={1200}
-                height={600}
-                className="rounded-md"
-                data-ai-hint="dashboard interface"
+          <h3 className="text-3xl font-bold text-center mb-8">Use Cases</h3>
+          <div className="grid md:grid-cols-2 gap-8">
+            <div>
+              <h4 className="text-xl font-semibold mb-4">Use Case 1</h4>
+              <Image 
+                src="/usecase_images/usecase1.png" // Path to your image
+                alt="Description for use case 1"
+                width={600}
+                height={400}
+                className="rounded-lg border shadow-lg"
               />
-           </div>
+            </div>
+            <div>
+              <h4 className="text-xl font-semibold mb-4">Use Case 2</h4>
+              <Image 
+                src="/usecase_images/usecase2.png" // Path to your image
+                alt="Description for use case 2"
+                width={600}
+                height={400}
+                className="rounded-lg border shadow-lg"
+              />
+            </div>
+          </div>
         </section>
       </main>
 
