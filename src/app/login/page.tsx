@@ -63,7 +63,7 @@ export default function LoginPage() {
         };
 
         sessionStorage.setItem('user', JSON.stringify(user));
-        router.push('/');
+        router.push('/dashboard');
 
     } catch (error: any) {
         toast({
